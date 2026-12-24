@@ -72,7 +72,8 @@ MINUTES_SANS_BUT = 60            # minutes jouées pour compter un match sans bu
 
 PAUSE = 2                        # secondes entre deux requêtes vers un même site
 RACINE = Path(__file__).parent.parent
-RESULTATS = RACINE / "resultats"
+RESULTATS = RACINE / "resultats"          # scores et totaux calculés
+DONNEES = RACINE / "donnees_scrapees"      # données lues sur les sites, avant calcul
 CACHE = RACINE / "cache_om"
 CACHE_JOURS = 1                  # les matchs terminés, eux, sont gardés sans limite
 
@@ -477,12 +478,28 @@ def expliquer(r):
 # ===========================================================================
 # 6. Résultats
 # ===========================================================================
-def ecrire_csv(fichier, lignes):
-    RESULTATS.mkdir(exist_ok=True)
-    with open(RESULTATS / fichier, "w", newline="", encoding="utf-8-sig") as f:
+def ecrire_csv(fichier, lignes, dossier=RESULTATS):
+    dossier.mkdir(exist_ok=True)
+    with open(dossier / fichier, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(lignes[0]), delimiter=";")
         w.writeheader()
         w.writerows(lignes)
+
+
+def exporter_donnees(recrues, matchs):
+    """Enregistre ce qui a été lu sur les sites, avant tout calcul de score."""
+    ecrire_csv("transferts.csv", [
+        {"id_transfermarkt": r["id_tm"], "joueur": r["joueur"], "poste": r["poste"], "age_arrivee": r["age"],
+         "mercato": r["mercato"], "etapes": " puis ".join(r["etapes"]), "cout_total": r["cout"], "statut": r["statut"],
+         "prix_vente": r["vente"] if r["parti"] else "", "valeur_actuelle": r["valeur"] or ""} for r in recrues], DONNEES)
+    ecrire_csv("blessures.csv", [
+        {"id_transfermarkt": r["id_tm"], "joueur": r["joueur"], "debut": debut, "fin": fin}
+        for r in recrues for debut, fin in r["blessures"]], DONNEES)
+    ecrire_csv("feuilles_de_match.csv", [
+        {"id_match": m["id"], "date": m["date"], "competition": m["competition"], "buts_encaisses_om": m["encaisses"],
+         "id_fotmob": i, "joueur": j["nom"], "minutes": j["minutes_played"], "note": fr(j.get("rating_title")),
+         **{nom: "" if j.get(cle) is None else j[cle] for nom, cle in SOMMES.items()}}
+        for m in matchs for i, j in m["joueurs"].items() if j.get("minutes_played")], DONNEES)
 
 
 def colonnes_stats(r, s):
@@ -553,6 +570,7 @@ def main():
 
     gardees.sort(key=lambda r: r["score"] - r["attendu"], reverse=True)
     if gardees and not filtres:
+        exporter_donnees(recrues, matchs)
         ecrire_csv("detail_par_saison.csv", [
             {"joueur": r["joueur"], "poste": r["poste"], "mercato": r["mercato"], "saison": nom_saison(s["saison"]),
              "etat": "en cours" if s["saison"] == SAISON_EN_COURS else "terminée", **colonnes_stats(r, s)}
@@ -565,7 +583,7 @@ def main():
              **{f"pts_{k}": round(r["points"][k]) if k in r["points"] else "" for k in POIDS},
              "score": r["score"], "score_attendu": r["attendu"], "verdict": r["verdict"],
              "fiabilite": r["fiabilite"], "explication": r["explication"]} for r in gardees])
-        print("  Fichiers écrits dans resultats/ : detail_par_saison.csv et bilan_par_joueur.csv")
+        print("  Fichiers écrits dans donnees_scrapees/ et resultats/")
 
     afficher(gardees)
     print("\nExplications")

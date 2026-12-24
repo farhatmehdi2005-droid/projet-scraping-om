@@ -4,7 +4,7 @@ Projet de scraping en Python sur les 29 joueurs recrutés par l'OM entre l'été
 
 **Résultat : 19 recrues sur 29 ont été à la hauteur de leur prix.**
 
-📄 [Lire le rapport (PDF)](rapport_scraping_om.pdf) · 📊 [Voir les résultats (CSV)](resultats/bilan_par_joueur.csv) · 💻 [Voir le script de scraping](code/recrues_om.py)
+📄 [Lire le rapport (PDF)](rapport_scraping_om.pdf) · 🗂️ [Voir les données scrapées](donnees_scrapees) · 📊 [Voir les résultats (CSV)](resultats/bilan_par_joueur.csv) · 💻 [Voir le script de scraping](code/recrues_om.py)
 
 ![Aperçu du site](images/capture_site.png)
 
@@ -63,7 +63,11 @@ Le score mesure le rendement sur le terrain par rapport au prix, pas le bénéfi
 
 ```
 rapport_scraping_om.pdf        le rapport
-resultats/
+donnees_scrapees/              les données lues sur les sites, avant calcul
+    transferts.csv             une ligne par recrue : prix, étapes, vente, valeur
+    blessures.csv              une ligne par blessure : début et fin
+    feuilles_de_match.csv      une ligne par joueur de l'OM et par match
+resultats/                     les scores et totaux calculés
     bilan_par_joueur.csv       une ligne par joueur : score, verdict, explication
     detail_par_saison.csv      une ligne par joueur et par saison
 site/

@@ -10,7 +10,7 @@ code{font:8.6pt Menlo,monospace;overflow-wrap:anywhere}pre{background:#f3f5f8;bo
 img{width:100%;border:.6pt solid #cfd6dd}figure{margin:6pt 0;break-inside:avoid}figcaption{font-size:9pt;color:#555}
 </style></head><body>
 <h1>Projet de scraping : les recrues de l'OM valaient-elles leur prix ?</h1>
-<p class="infos">Données récupérées le 24 décembre 2026.<br>Code source : <!--LIEN--><a href="https://github.com/farhatmehdi2005-droid/projet-scraping-om">https://github.com/farhatmehdi2005-droid/projet-scraping-om</a><!--/LIEN--></p>
+<p class="infos">Données récupérées le 24 décembre 2026.<br>Code source : <!--LIEN--><a href="https://github.com/farhatmehdi2005-droid/projet-scraping-om">https://github.com/farhatmehdi2005-droid/projet-scraping-om</a><!--/LIEN--><br>Le dépôt contient le code et les données scrapées.</p>
 
 <h2>1. Présentation du site et de la donnée à scraper</h2>
 <p>Le projet répond à une question : les joueurs recrutés par l'Olympique de Marseille ont-ils été de bonnes recrues par rapport à leur prix ? Il couvre trois mercatos (été 2024, hiver 2025, été 2025), soit 29 joueurs, et toutes leurs saisons au club, y compris 2026/27 qui est en cours.</p>
@@ -48,7 +48,7 @@ img{width:100%;border:.6pt solid #cfd6dd}figure{margin:6pt 0;break-inside:avoid}
 <li><b>Suivi des liens.</b> Dans le lien de la fiche, <code>/profil/</code> est remplacé par <code>/verletzungen/</code> pour ouvrir la page des blessures de chaque joueur.</li>
 <li><b>Boucle sur les matchs.</b> Les calendriers donnent les identifiants des matchs officiels de l'OM. Le programme ouvre ensuite <code>fotmob.com/match/&lt;identifiant&gt;</code> pour chacun des 104 matchs.</li>
 <li><b>Boucle sur les joueurs.</b> La fiche FotMob de chaque recrue donne ses dates de présence au club.</li>
-<li><b>Calcul et export.</b> Les statistiques sont additionnées par saison, puis cumulées, et enregistrées dans deux fichiers CSV (dossier <code>resultats</code>).</li>
+<li><b>Calcul et export.</b> Les données lues sont enregistrées en CSV dans le dossier <code>donnees_scrapees</code>. Les statistiques sont ensuite additionnées par saison, puis cumulées, dans le dossier <code>resultats</code>.</li>
 </ol>
 <p>FotMob range les données de ses pages dans un bloc JSON, ce qui évite de lire chaque balise :</p>
 <pre>texte = re.search(r'&lt;script id="__NEXT_DATA__"[^&gt;]*&gt;(.*?)&lt;/script&gt;', html, re.S).group(1)
