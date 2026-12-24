@@ -1,17 +1,3 @@
-"""
-Les recrues de l'OM sont-elles de bonnes recrues ?
-Mercatos : été 2024, hiver 2025, été 2025. Toutes les saisons jouées à l'OM depuis l'arrivée comptent.
-
-Sources (pages publiques autorisées par robots.txt, sans /ceapi/ ni /api/) :
-  - Transfermarkt : recrues, prix, ventes, blessures, valeur marchande
-  - FotMob        : une page par match de l'OM -> minutes, note, buts, passes, stats défensives
-La page de stats de club de Transfermarkt est maintenant protégée par un contrôle anti-robot :
-on ne le contourne pas, les matchs et les minutes viennent donc de FotMob.
-
-Lancer :            python3 code/recrues_om.py
-Quelques joueurs :  python3 code/recrues_om.py Højbjerg Rowe      (n'écrit pas les CSV)
-"""
-
 import csv
 import gzip
 import hashlib
@@ -29,9 +15,6 @@ from urllib.parse import urlparse
 import requests
 from bs4 import BeautifulSoup
 
-# ===========================================================================
-# RÉGLAGES : tout ce qui peut se discuter est ici
-# ===========================================================================
 MERCATOS = [                    # (saison Transfermarkt, s = été / w = hiver, nom, début du mercato)
     (2024, "s", "Été 2024", date(2024, 6, 1)),
     (2024, "w", "Hiver 2025", date(2025, 1, 1)),
@@ -93,9 +76,6 @@ AUJOURDHUI = date.today()
 problemes = []                   # tout ce qui a échoué, affiché à la fin
 
 
-# ===========================================================================
-# 1. Petits outils
-# ===========================================================================
 verrous = {"www.transfermarkt.fr": threading.Lock(), "www.fotmob.com": threading.Lock()}
 
 
@@ -176,9 +156,9 @@ def nom_saison(s):
     return f"{s}/{str(s + 1)[2:]}"
 
 
-# ===========================================================================
+
 # 2. Transfermarkt : recrues, coûts, ventes, blessures, valeur
-# ===========================================================================
+
 def lire_mercato(saison, fenetre):
     """Renvoie (arrivées, départs). Le filtre w_s du site sépare l'été (s) de l'hiver (w)."""
     url = f"{TM}/olympique-marseille/transfers/verein/{TM_ID}/plus/0?saison_id={saison}&pos=&detailpos=&w_s={fenetre}"
@@ -261,9 +241,8 @@ def recuperer_blessures_et_valeur(r):
     return blessures, montant(valeur.get_text(" ", strip=True).split("Dernier")[0]) if valeur else 0
 
 
-# ===========================================================================
 # 3. FotMob : les matchs de l'OM, et la période au club de chaque joueur
-# ===========================================================================
+
 def page_fotmob(chemin, garder_toujours=False):
     """Les pages FotMob contiennent leurs données en JSON dans <script id="__NEXT_DATA__">"""
     html = telecharger(FOTMOB + chemin, garder_toujours)
@@ -339,9 +318,8 @@ def recuperer_periodes(r):
     return periodes
 
 
-# ===========================================================================
 # 4. Stats d'un joueur : par saison, puis cumulées
-# ===========================================================================
+
 SOMMES = {"buts": "goals", "passes_de": "assists", "tacles": "matchstats.headers.tackles",
           "interceptions": "interceptions", "duels_gagnes": "duel_won", "duels_perdus": "duel_lost",
           "recuperations": "recoveries", "passes_cles": "chances_created",
@@ -398,9 +376,8 @@ def cumuler(saisons):
     return completer({k: sum(s[k] for s in saisons) for k in cles})
 
 
-# ===========================================================================
 # 5. Score, verdict, fiabilité, explication
-# ===========================================================================
+
 def calculer_score(r, matchs):
     c, pts = r["cumul"], {}
     # Minimum de 40 % des matchs de l'OM sur la première saison (joueurs vite repartis)
@@ -475,9 +452,8 @@ def expliquer(r):
     return f"Coût {cout} : " + ", ".join(morceaux) + f". Score {r['score']} pour {r['attendu']} attendu."
 
 
-# ===========================================================================
 # 6. Résultats
-# ===========================================================================
+
 def ecrire_csv(fichier, lignes, dossier=RESULTATS):
     dossier.mkdir(exist_ok=True)
     with open(dossier / fichier, "w", newline="", encoding="utf-8-sig") as f:
