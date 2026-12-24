@@ -42,7 +42,7 @@ footer{color:var(--gris);font-size:14px;padding:0 0 40px}
 <body>
 <div class="tete"><div>
 <h1>Les recrues de l'OM valaient-elles leur prix ?</h1>
-<p>__NB__ joueurs arrivés entre l'été 2024 et l'été 2025, notés sur toutes leurs saisons à Marseille puis comparés à ce que leur prix laissait espérer.</p>
+<p>__NB__ joueurs arrivés entre l'été 2024 et l'hiver 2026, notés sur toutes leurs saisons à Marseille puis comparés à ce que leur prix laissait espérer.</p>
 </div></div>
 <main>
 <div class="filtres" role="group" aria-label="Filtrer par mercato"></div>
@@ -55,6 +55,9 @@ footer{color:var(--gris);font-size:14px;padding:0 0 40px}
 <section><h2>Écart avec le score attendu</h2>
 <p class="aide">En points. À droite de zéro, la recrue a dépassé les attentes.</p>
 <div class="defile" id="barres"></div></section>
+<section><h2>Argent gagné ou perdu</h2>
+<p class="aide">Argent encaissé (vente et prêts payants) moins argent dépensé (achat et prêts payants), selon Transfermarkt. Les salaires, primes et pourcentages à la revente ne sont pas comptés.</p>
+<div class="defile" id="argent"></div></section>
 <section><h2>Toutes les données</h2><p class="aide">Cliquez sur un titre de colonne pour trier. B+P : buts et passes décisives.</p>
 <div class="defile"><table id="donnees"><thead><tr></tr></thead><tbody></tbody></table></div></section>
 <section><h2>Comment le score est calculé</h2>
@@ -63,7 +66,7 @@ footer{color:var(--gris);font-size:14px;padding:0 0 40px}
 </main>
 <div id="bulle" role="status"></div>
 <script>
-const J=__DONNEES__;
+const J=__DONNEES__, A=__ARGENT__;
 const PALIERS=[[0,40],[5,45],[15,55],[30,65],[42,75]];
 const CRIT={note:"Note FotMob",temps_de_jeu:"Temps de jeu",impact:"Impact",disponibilite:"Disponibilité",plus_value:"Plus-value",progression:"Progression"};
 const $=s=>document.querySelector(s), fr=(x,d=0)=>x==null?"–":x.toLocaleString("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -97,9 +100,14 @@ const COL=[["nom","Joueur"],["mercato","Mercato"],["cout","Coût",1],["matchs","
 function tableau(l){const v=(j,k)=>k=="ecart"?ecart(j):j[k];
  $("#donnees thead tr").innerHTML=COL.map(([k,n,d])=>`<th class="${d?"n":""}" aria-sort="${tri[0]==k?(tri[1]>0?"ascending":"descending"):"none"}"><button data-k="${k}">${n}${tri[0]==k?(tri[1]>0?" ↑":" ↓"):""}</button></th>`).join("");
  $("#donnees tbody").innerHTML=[...l].sort((a,b)=>{const x=v(a,tri[0]),y=v(b,tri[0]);return tri[1]*(typeof x=="string"?x.localeCompare(y,"fr"):x-y)}).map(j=>`<tr><td><button data-n="${j.i}">${j.nom}</button></td><td>${j.mercato}</td><td class="n">${prix(j.cout)}</td><td class="n">${j.matchs}</td><td class="n">${fr(j.note,2)}</td><td class="n">${j.bp}</td><td class="n">${j.score}</td><td class="n">${j.attendu}</td><td class="n">${signe(ecart(j))}</td><td>${j.verdict}</td><td>${j.fiabilite}</td></tr>`).join("")}
+const solde=x=>x==null?"inconnu":(x>0?"+":x<0?"−":"")+prix(Math.abs(x));
+function argent(){const a=A.filter(j=>filtre=="Tous"||j.mercato==filtre),som=(l,k)=>l.reduce((s,j)=>s+(j[k]||0),0);
+ const bloc=(titre,l,cols)=>l.length?`<h3>${titre}</h3><table><tr><th>Joueur</th><th>Mercato</th>${cols.map(c=>`<th class="n">${c[0]}</th>`).join("")}</tr>${l.map(j=>`<tr><td>${j.nom}</td><td>${j.mercato}</td>${cols.map(c=>`<td class="n">${c[2](j[c[1]])}</td>`).join("")}</tr>`).join("")}<tr><th>Total</th><th></th>${cols.map(c=>`<th class="n">${c[2](som(l,c[1]))}</th>`).join("")}</tr></table>`:"";
+ $("#argent").innerHTML=bloc("Joueurs partis : résultat définitif",a.filter(j=>j.solde!=null),[["Dépensé","depense",prix],["Encaissé","encaisse",prix],["Gagné ou perdu","solde",solde]])
+ +bloc("Joueurs encore sous contrat : estimation s'ils étaient vendus aujourd'hui",a.filter(j=>j.solde==null),[["Dépensé","depense",prix],["Encaissé (prêts)","encaisse",prix],["Valeur actuelle","valeur",x=>x==null?"inconnue":prix(x)],["Gain ou perte estimé","estimation",solde]])}
 function tout(){const l=liste();if(!l.some(j=>j.nom==choisi))choisi=l[0].nom;
- $(".filtres").innerHTML=["Tous",...new Set(["Été 2024","Hiver 2025","Été 2025"])].map(m=>`<button aria-pressed="${m==filtre}" data-m="${m}">${m}</button>`).join("");
- chiffres(l);nuage(l);barres(l);detail();tableau(l)}
+ $(".filtres").innerHTML=["Tous",...["Été 2024","Hiver 2025","Été 2025","Hiver 2026"].filter(m=>J.some(j=>j.mercato==m))].map(m=>`<button aria-pressed="${m==filtre}" data-m="${m}">${m}</button>`).join("");
+ chiffres(l);nuage(l);barres(l);detail();argent();tableau(l)}
 document.addEventListener("click",e=>{const n=e.target.closest("[data-n]"),m=e.target.closest("[data-m]"),k=e.target.closest("[data-k]");
  if(n){choisi=J[n.dataset.n].nom;tout();$("#detail").scrollIntoView({block:"nearest"});$("#detail").focus({preventScroll:true})}
  if(m){filtre=m.dataset.m;tout();$(`[data-m="${filtre}"]`).focus()}

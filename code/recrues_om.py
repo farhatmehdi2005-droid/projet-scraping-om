@@ -19,9 +19,10 @@ MERCATOS = [                    # (saison Transfermarkt, s = été / w = hiver, 
     (2024, "s", "Été 2024", date(2024, 6, 1)),
     (2024, "w", "Hiver 2025", date(2025, 1, 1)),
     (2025, "s", "Été 2025", date(2025, 6, 1)),
+    (2025, "w", "Hiver 2026", date(2026, 1, 1)),
 ]
 # Mercatos suivants : seulement pour trouver les achats après prêt et les ventes
-MERCATOS_SUIVANTS = [(2025, "w"), (2026, "s"), (2026, "w")]
+MERCATOS_SUIVANTS = [(2026, "s"), (2026, "w")]
 SAISONS = [2024, 2025, 2026]    # 2026 = saison 2026/27
 SAISON_EN_COURS = 2026
 
@@ -212,7 +213,7 @@ def recuperer_recrues():
                     continue
                 r = recrues[a["id_tm"]] = {**a, "mercato": nom, "debut": debut, "ordre": ordre,
                                            "famille": famille_poste(a["poste"]), "cout": 0, "etapes": [],
-                                           "achete": False, "vente": None, "parti": False}
+                                           "achete": False, "vente": None, "parti": False, "prets_recus": 0}
             r["cout"] += montant(a["texte"])
             r["etapes"].append(f"{genre} {montant(a['texte']) / 1e6:.2f} M€".replace(".", ",")
                                if montant(a["texte"]) else genre)
@@ -221,7 +222,12 @@ def recuperer_recrues():
 
     for ordre, d in departs:                         # ventes et départs définitifs après l'arrivée
         r = recrues.get(d["id_tm"])
-        if r and r["achete"] and ordre >= r["ordre"] and type_mouvement(d) not in ("prêt", "fin de prêt"):
+        if not r or not r["achete"] or ordre < r["ordre"]:
+            continue
+        genre = type_mouvement(d)
+        if genre == "prêt":                          # l'OM prête le joueur et peut toucher de l'argent
+            r["prets_recus"] += montant(d["texte"])
+        elif genre != "fin de prêt":
             r["parti"], r["vente"] = True, montant(d["texte"])
     for r in recrues.values():
         r["statut"] = "vendu/parti" if r["parti"] else "à l'OM ou prêté" if r["achete"] else "prêt terminé"
@@ -467,7 +473,8 @@ def exporter_donnees(recrues, matchs):
     ecrire_csv("transferts.csv", [
         {"id_transfermarkt": r["id_tm"], "joueur": r["joueur"], "poste": r["poste"], "age_arrivee": r["age"],
          "mercato": r["mercato"], "etapes": " puis ".join(r["etapes"]), "cout_total": r["cout"], "statut": r["statut"],
-         "prix_vente": r["vente"] if r["parti"] else "", "valeur_actuelle": r["valeur"] or ""} for r in recrues], DONNEES)
+         "prix_vente": r["vente"] if r["parti"] else "", "prets_recus": r["prets_recus"],
+         "valeur_actuelle": r["valeur"] or ""} for r in recrues], DONNEES)
     ecrire_csv("blessures.csv", [
         {"id_transfermarkt": r["id_tm"], "joueur": r["joueur"], "debut": debut, "fin": fin}
         for r in recrues for debut, fin in r["blessures"]], DONNEES)
@@ -476,6 +483,17 @@ def exporter_donnees(recrues, matchs):
          "id_fotmob": i, "joueur": j["nom"], "minutes": j["minutes_played"], "note": fr(j.get("rating_title")),
          **{nom: "" if j.get(cle) is None else j[cle] for nom, cle in SOMMES.items()}}
         for m in matchs for i, j in m["joueurs"].items() if j.get("minutes_played")], DONNEES)
+
+
+def bilan_financier(r):
+    """Argent encaissé (vente + prêts payants) moins argent dépensé (achat + prêts payants), hors salaires."""
+    encaisse = (r["vente"] or 0) + r["prets_recus"]
+    encore_au_club = r["achete"] and not r["parti"]
+    return {"joueur": r["joueur"], "mercato": r["mercato"], "situation": r["statut"], "depense": r["cout"],
+            "vente": r["vente"] if r["parti"] else "", "prets_recus": r["prets_recus"], "encaisse": encaisse,
+            "gagne_ou_perdu": "" if encore_au_club else encaisse - r["cout"],
+            "valeur_actuelle": (r["valeur"] or "") if encore_au_club else "",
+            "estimation_si_vendu_aujourdhui": encaisse + r["valeur"] - r["cout"] if encore_au_club and r["valeur"] else ""}
 
 
 def colonnes_stats(r, s):
@@ -559,6 +577,9 @@ def main():
              **{f"pts_{k}": round(r["points"][k]) if k in r["points"] else "" for k in POIDS},
              "score": r["score"], "score_attendu": r["attendu"], "verdict": r["verdict"],
              "fiabilite": r["fiabilite"], "explication": r["explication"]} for r in gardees])
+        ecrire_csv("bilan_financier.csv", sorted(
+            (bilan_financier(r) for r in recrues), key=lambda b: (b["gagne_ou_perdu"] == "",
+                                                                  -(b["gagne_ou_perdu"] or b["estimation_si_vendu_aujourdhui"] or 0))))
         print("  Fichiers écrits dans donnees_scrapees/ et resultats/")
 
     afficher(gardees)

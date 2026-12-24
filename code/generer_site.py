@@ -33,9 +33,15 @@ def main():
         "fiabilite": r["fiabilite"], "explication": r["explication"],
         "pts": {c: int(r[f"pts_{c}"]) if r[f"pts_{c}"] else None for c in CRITERES},
         "saisons": saisons[r["joueur"]]} for i, r in enumerate(lire("bilan_par_joueur.csv"))]
+    argent = [{"nom": b["joueur"], "mercato": b["mercato"], "situation": b["situation"], "depense": int(b["depense"]),
+               "encaisse": int(b["encaisse"]), "solde": int(b["gagne_ou_perdu"]) if b["gagne_ou_perdu"] else None,
+               "valeur": int(b["valeur_actuelle"]) if b["valeur_actuelle"] else None,
+               "estimation": int(b["estimation_si_vendu_aujourdhui"]) if b["estimation_si_vendu_aujourdhui"] else None}
+              for b in lire("bilan_financier.csv")]
     recolte = date.fromtimestamp((RESULTATS / "bilan_par_joueur.csv").stat().st_mtime)
     page = (CODE / "modele_site.html").read_text(encoding="utf-8")
     page = (page.replace("__NB__", str(len(joueurs))).replace("__DATE__", recolte.strftime("%d/%m/%Y"))
+            .replace("__ARGENT__", json.dumps(argent, ensure_ascii=False).replace("<", "\\u003c"))
             .replace("__DONNEES__", json.dumps(joueurs, ensure_ascii=False).replace("<", "\\u003c")))
     SITE.mkdir(exist_ok=True)
     (SITE / "index.html").write_text(page, encoding="utf-8")
