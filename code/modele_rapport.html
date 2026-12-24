@@ -36,7 +36,7 @@ img{width:100%;border:.6pt solid #cfd6dd}figure{margin:6pt 0;break-inside:avoid}
 </tbody></table>
 
 <h2>2. Processus de scraping</h2>
-<p>Le programme est écrit en Python avec <code>requests</code> pour télécharger les pages et <code>BeautifulSoup</code> pour lire le HTML. Il se lance avec <code>python3 recrues_om.py</code>.</p>
+<p>Le programme est écrit en Python avec <code>requests</code> pour télécharger les pages et <code>BeautifulSoup</code> pour lire le HTML. Il se lance avec <code>python3 code/recrues_om.py</code>.</p>
 <h3>Point d'entrée</h3>
 <p>La première page est celle des transferts de l'OM sur Transfermarkt, filtrée par saison et par mercato (<code>w_s=s</code> pour l'été, <code>w_s=w</code> pour l'hiver) :</p>
 <pre>https://www.transfermarkt.fr/olympique-marseille/transfers/verein/244/plus/0?saison_id=2024&amp;pos=&amp;detailpos=&amp;w_s=s</pre>
@@ -48,7 +48,7 @@ img{width:100%;border:.6pt solid #cfd6dd}figure{margin:6pt 0;break-inside:avoid}
 <li><b>Suivi des liens.</b> Dans le lien de la fiche, <code>/profil/</code> est remplacé par <code>/verletzungen/</code> pour ouvrir la page des blessures de chaque joueur.</li>
 <li><b>Boucle sur les matchs.</b> Les calendriers donnent les identifiants des matchs officiels de l'OM. Le programme ouvre ensuite <code>fotmob.com/match/&lt;identifiant&gt;</code> pour chacun des 104 matchs.</li>
 <li><b>Boucle sur les joueurs.</b> La fiche FotMob de chaque recrue donne ses dates de présence au club.</li>
-<li><b>Calcul et export.</b> Les statistiques sont additionnées par saison, puis cumulées, et enregistrées dans deux fichiers CSV.</li>
+<li><b>Calcul et export.</b> Les statistiques sont additionnées par saison, puis cumulées, et enregistrées dans deux fichiers CSV (dossier <code>resultats</code>).</li>
 </ol>
 <p>FotMob range les données de ses pages dans un bloc JSON, ce qui évite de lire chaque balise :</p>
 <pre>texte = re.search(r'&lt;script id="__NEXT_DATA__"[^&gt;]*&gt;(.*?)&lt;/script&gt;', html, re.S).group(1)
@@ -75,7 +75,7 @@ for id_joueur, j in page["content"]["playerStats"].items():
 <p>Chaque joueur reçoit un score sur 100 : note FotMob (35 %), temps de jeu (25 %), impact selon le poste (15 %), disponibilité (10 %), plus-value (10 %) et progression (5 %). Ce score est comparé à un score attendu, qui va de 40 pour un joueur arrivé sans indemnité à 75 au-delà de 30 M€. L'écart donne le verdict : très rentable, rentabilisé, mitigé ou flop.</p>
 <h3>Un site web pour explorer les résultats</h3>
 <p>Le script <code>generer_site.py</code> transforme les CSV en une page web : graphique du prix et du score, écart avec les attentes, fiche de chaque joueur par saison, tableau triable et filtre par mercato.</p>
-<figure><img src="capture_site.png" alt="Haut du site"><figcaption>Le haut du site, avec le graphique qui compare le prix payé et le score obtenu.</figcaption></figure>
+<figure><img src="../images/capture_site.png" alt="Haut du site"><figcaption>Le haut du site, avec le graphique qui compare le prix payé et le score obtenu.</figcaption></figure>
 <h3>Ce que montrent les statistiques</h3>
 __STATS__
 </body></html>

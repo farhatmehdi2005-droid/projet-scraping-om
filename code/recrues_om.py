@@ -8,8 +8,8 @@ Sources (pages publiques autorisées par robots.txt, sans /ceapi/ ni /api/) :
 La page de stats de club de Transfermarkt est maintenant protégée par un contrôle anti-robot :
 on ne le contourne pas, les matchs et les minutes viennent donc de FotMob.
 
-Lancer :            python3 recrues_om.py
-Quelques joueurs :  python3 recrues_om.py Højbjerg Rowe      (n'écrit pas les CSV)
+Lancer :            python3 code/recrues_om.py
+Quelques joueurs :  python3 code/recrues_om.py Højbjerg Rowe      (n'écrit pas les CSV)
 """
 
 import csv
@@ -71,7 +71,9 @@ MATCHS_MIN_PROGRESSION = 10      # matchs possibles par saison pour comparer deu
 MINUTES_SANS_BUT = 60            # minutes jouées pour compter un match sans but encaissé
 
 PAUSE = 2                        # secondes entre deux requêtes vers un même site
-CACHE = Path(__file__).parent / "cache_om"
+RACINE = Path(__file__).parent.parent
+RESULTATS = RACINE / "resultats"
+CACHE = RACINE / "cache_om"
 CACHE_JOURS = 1                  # les matchs terminés, eux, sont gardés sans limite
 
 TM = "https://www.transfermarkt.fr"
@@ -476,7 +478,8 @@ def expliquer(r):
 # 6. Résultats
 # ===========================================================================
 def ecrire_csv(fichier, lignes):
-    with open(Path(__file__).parent / fichier, "w", newline="", encoding="utf-8-sig") as f:
+    RESULTATS.mkdir(exist_ok=True)
+    with open(RESULTATS / fichier, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(lignes[0]), delimiter=";")
         w.writeheader()
         w.writerows(lignes)
@@ -550,11 +553,11 @@ def main():
 
     gardees.sort(key=lambda r: r["score"] - r["attendu"], reverse=True)
     if gardees and not filtres:
-        ecrire_csv("recrues_om_saisons.csv", [
+        ecrire_csv("detail_par_saison.csv", [
             {"joueur": r["joueur"], "poste": r["poste"], "mercato": r["mercato"], "saison": nom_saison(s["saison"]),
              "etat": "en cours" if s["saison"] == SAISON_EN_COURS else "terminée", **colonnes_stats(r, s)}
             for r in gardees for s in r["saisons"]])
-        ecrire_csv("recrues_om_bilan.csv", [
+        ecrire_csv("bilan_par_joueur.csv", [
             {"joueur": r["joueur"], "poste": r["poste"], "mercato": r["mercato"], "age_arrivee": r["age"],
              "etapes": " puis ".join(r["etapes"]), "cout_total": r["cout"], "statut": r["statut"],
              "prix_vente": r["vente"] if r["parti"] else "", "valeur_actuelle": r["valeur"] or "",
@@ -562,7 +565,7 @@ def main():
              **{f"pts_{k}": round(r["points"][k]) if k in r["points"] else "" for k in POIDS},
              "score": r["score"], "score_attendu": r["attendu"], "verdict": r["verdict"],
              "fiabilite": r["fiabilite"], "explication": r["explication"]} for r in gardees])
-        print("  Fichiers écrits : recrues_om_saisons.csv et recrues_om_bilan.csv")
+        print("  Fichiers écrits dans resultats/ : detail_par_saison.csv et bilan_par_joueur.csv")
 
     afficher(gardees)
     print("\nExplications")
