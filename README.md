@@ -4,7 +4,7 @@ Projet de scraping en Python sur les 33 joueurs recrutés par l'OM entre l'été
 
 **Résultat : 23 recrues sur 33 ont été à la hauteur de leur prix.**
 
-📄 [Lire le rapport (PDF)](rapport_scraping_om.pdf) · 🗂️ [Voir les données scrapées](donnees_scrapees) · 📊 [Voir les résultats (CSV)](resultats/bilan_par_joueur.csv) · 💻 [Voir le script de scraping](code/recrues_om.py)
+📄 [Lire le rapport (PDF)](rapport_scraping_om.pdf) · 💻 [Voir le code (notebook)](projet_scraping_om.ipynb) · 🗂️ [Voir les données scrapées (JSON)](donnees_scrapees/donnees_scrapees.json) · 📊 [Voir les résultats (JSON)](resultats/resultats.json)
 
 ## Classement des recrues
 
@@ -48,54 +48,47 @@ Chaque joueur a un score sur 100, comparé au score attendu pour son prix. Le cl
 
 Données du 24 décembre 2026. La saison 2026/27 est en cours.
 
-## Argent gagné ou perdu
+## Prix payé et prix estimé selon les prestations
 
-Argent encaissé (vente et prêts payants) moins argent dépensé (achat et prêts payants), hors salaires, primes et pourcentages à la revente.
+Le **prix estimé** est celui que le joueur méritait d'après ses prestations (son score, sans la plus-value). La **différence** est le prix estimé moins le prix payé.
+L'**argent réel** est ce que l'OM a gagné ou perdu, hors salaires. * Pas encore vendu : estimation avec sa valeur actuelle.
 
-### Joueurs partis : résultat définitif
-
-| Joueur | Mercato | Dépensé | Encaissé | Gagné ou perdu |
-|---|---|---:|---:|---:|
-| Quinten Timber | Hiver 2026 | 6,5 M€ | 20 M€ | +13,5 M€ |
-| Adrien Rabiot | Été 2024 | 0 M€ | 7,4 M€ | +7,4 M€ |
-| Facundo Medina | Été 2025 | 20 M€ | 23 M€ | +3 M€ |
-| Jonathan Rowe | Été 2024 | 16,5 M€ | 18,9 M€ | +2,4 M€ |
-| Ismaël Koné | Été 2024 | 12 M€ | 13,5 M€ | +1,5 M€ |
-| Pierre-Emerick Aubameyang | Été 2025 | 0 M€ | 1,5 M€ | +1,5 M€ |
-| Mason Greenwood | Été 2024 | 38,4 M€ | 39 M€ | +0,6 M€ |
-| Lilian Brassier | Été 2024 | 0 M€ | 0 M€ | 0 M€ |
-| Luiz Felipe | Hiver 2025 | 0 M€ | 0 M€ | 0 M€ |
-| Gerónimo Rulli | Été 2024 | 4 M€ | 3,5 M€ | −0,5 M€ |
-| Ismaël Bennacer | Hiver 2025 | 0,95 M€ | 0 M€ | −0,95 M€ |
-| Elye Wahi | Été 2024 | 27 M€ | 26 M€ | −1 M€ |
-| Valentín Carboni | Été 2024 | 1 M€ | 0 M€ | −1 M€ |
-| Amar Dedić | Hiver 2025 | 1,5 M€ | 0,1 M€ | −1,4 M€ |
-| Ethan Nwaneri | Hiver 2026 | 1,5 M€ | 0 M€ | −1,5 M€ |
-| Matt O'Riley | Été 2025 | 2 M€ | 0 M€ | −2 M€ |
-| Benjamin Pavard | Été 2025 | 2,5 M€ | 0 M€ | −2,5 M€ |
-| Arthur Vermeeren | Été 2025 | 3 M€ | 0 M€ | −3 M€ |
-| **Total** | | **136,85 M€** | **152,9 M€** | **+16,05 M€** |
-
-### Joueurs encore sous contrat : estimation s'ils étaient vendus à leur valeur actuelle
-
-| Joueur | Mercato | Dépensé | Encaissé (prêts) | Valeur actuelle | Gain ou perte estimé |
-|---|---|---:|---:|---:|---:|
-| Amine Gouiri | Hiver 2025 | 19 M€ | 0 M€ | 40 M€ | +21 M€ |
-| CJ Egan-Riley | Été 2025 | 0 M€ | 0 M€ | 12 M€ | +12 M€ |
-| Angel Gomes | Été 2025 | 0 M€ | 1 M€ | 10 M€ | +11 M€ |
-| Emerson | Été 2025 | 0,7 M€ | 0 M€ | 8 M€ | +7,3 M€ |
-| Himad Abdelli | Hiver 2026 | 2,75 M€ | 0 M€ | 8 M€ | +5,25 M€ |
-| Igor Paixão | Été 2025 | 30 M€ | 0 M€ | 35 M€ | +5 M€ |
-| Timothy Weah | Été 2025 | 15,4 M€ | 0 M€ | 20 M€ | +4,6 M€ |
-| Hamed Traoré | Été 2025 | 7,7 M€ | 2 M€ | 10 M€ | +4,3 M€ |
-| Jeffrey de Lange | Été 2024 | 2 M€ | 0 M€ | 4 M€ | +2 M€ |
-| Pierre-Emile Højbjerg | Été 2024 | 13,5 M€ | 0 M€ | 14 M€ | +0,5 M€ |
-| Tochukwu Nnadi | Hiver 2026 | 6 M€ | 0 M€ | 6 M€ | 0 M€ |
-| Neal Maupay | Été 2024 | 4,5 M€ | 0 M€ | 3 M€ | −1,5 M€ |
-| Derek Cornelius | Été 2024 | 4 M€ | 0 M€ | 2 M€ | −2 M€ |
-| Bamo Meïté | Été 2024 | 10,5 M€ | 0 M€ | 6 M€ | −4,5 M€ |
-| Nayef Aguerd | Été 2025 | 23 M€ | 0 M€ | 14 M€ | −9 M€ |
-| **Total** | | **139,05 M€** | **3 M€** | **192 M€** | **+55,95 M€** |
+| Joueur | Prestations | Prix payé | Prix estimé | Différence | Argent réel |
+|---|---:|---:|---:|---:|---:|
+| Adrien Rabiot | 95 | 0 M€ | 38 M€ | **+38 M€** | +7,4 M€ |
+| Pierre-Emerick Aubameyang | 88 | 0 M€ | 35,2 M€ | **+35,2 M€** | +1,5 M€ |
+| Ismaël Bennacer | 83 | 0,95 M€ | 33,2 M€ | **+32,25 M€** | −0,95 M€ |
+| Emerson | 77 | 0,7 M€ | 30,8 M€ | **+30,1 M€** | +7,3 M€ * |
+| Jeffrey de Lange | 79 | 2 M€ | 31,6 M€ | **+29,6 M€** | +2 M€ * |
+| Matt O'Riley | 78 | 2 M€ | 31,2 M€ | **+29,2 M€** | −2 M€ |
+| Benjamin Pavard | 78 | 2,5 M€ | 31,2 M€ | **+28,7 M€** | −2,5 M€ |
+| Himad Abdelli | 77 | 2,75 M€ | 30,8 M€ | **+28,05 M€** | +5,25 M€ * |
+| Gerónimo Rulli | 76 | 4 M€ | 30,4 M€ | **+26,4 M€** | −0,5 M€ |
+| Angel Gomes | 70 | 0 M€ | 26,25 M€ | **+26,25 M€** | +11 M€ * |
+| CJ Egan-Riley | 70 | 0 M€ | 26,25 M€ | **+26,25 M€** | +12 M€ * |
+| Pierre-Emile Højbjerg | 91 | 13,5 M€ | 36,4 M€ | **+22,9 M€** | +0,5 M€ * |
+| Timothy Weah | 80 | 15,4 M€ | 32 M€ | **+16,6 M€** | +4,6 M€ * |
+| Amine Gouiri | 87 | 19 M€ | 34,8 M€ | **+15,8 M€** | +21 M€ * |
+| Arthur Vermeeren | 60 | 3 M€ | 16,25 M€ | **+13,25 M€** | −3 M€ |
+| Ethan Nwaneri | 58 | 1,5 M€ | 13,75 M€ | **+12,25 M€** | −1,5 M€ |
+| Quinten Timber | 61 | 6,5 M€ | 17,5 M€ | **+11 M€** | +13,5 M€ |
+| Tochukwu Nnadi | 58 | 6 M€ | 13,75 M€ | **+7,75 M€** | 0 M€ * |
+| Nayef Aguerd | 75 | 23 M€ | 30 M€ | **+7 M€** | −9 M€ * |
+| Igor Paixão | 91 | 30 M€ | 36,4 M€ | **+6,4 M€** | +5 M€ * |
+| Lilian Brassier | 48 | 0 M€ | 4,75 M€ | **+4,75 M€** | 0 M€ |
+| Jonathan Rowe | 63 | 16,5 M€ | 20 M€ | **+3,5 M€** | +2,4 M€ |
+| Neal Maupay | 52 | 4,5 M€ | 7,75 M€ | **+3,25 M€** | −1,5 M€ * |
+| Derek Cornelius | 48 | 4 M€ | 4,75 M€ | **+0,75 M€** | −2 M€ * |
+| Mason Greenwood | 97 | 38,4 M€ | 38,8 M€ | **+0,4 M€** | +0,6 M€ |
+| Luiz Felipe | 33 | 0 M€ | 0 M€ | **0 M€** | 0 M€ |
+| Valentín Carboni | 9 | 1 M€ | 0 M€ | **−1 M€** | −1 M€ |
+| Amar Dedić | 34 | 1,5 M€ | 0 M€ | **−1,5 M€** | −1,4 M€ |
+| Hamed Traoré | 47 | 7,7 M€ | 4 M€ | **−3,7 M€** | +4,3 M€ * |
+| Facundo Medina | 58 | 20 M€ | 13,75 M€ | **−6,25 M€** | +3 M€ |
+| Bamo Meïté | 43 | 10,5 M€ | 1,5 M€ | **−9 M€** | −4,5 M€ * |
+| Ismaël Koné | 33 | 12 M€ | 0 M€ | **−12 M€** | +1,5 M€ |
+| Elye Wahi | 55 | 27 M€ | 10 M€ | **−17 M€** | −1 M€ |
+| **Total** | | **275,9 M€** | **681,05 M€** | **+405,15 M€** | **+72 M€** * |
 
 ## Comment le score est calculé
 
@@ -108,36 +101,29 @@ Argent encaissé (vente et prêts payants) moins argent dépensé (achat et prê
 | Plus-value | 10 % |
 | Progression d'une saison à l'autre | 5 % |
 
-Le score mesure le rendement sur le terrain par rapport au prix, pas le bénéfice financier du club. Les poids sont des choix personnels.
+Les poids sont des choix personnels.
 
 ## Organisation du dépôt
 
 ```
-rapport_scraping_om.pdf        le rapport
-donnees_scrapees/              les données lues sur les sites, avant calcul
-    transferts.csv             une ligne par recrue : prix, étapes, vente, valeur
-    blessures.csv              une ligne par blessure : début et fin
-    feuilles_de_match.csv      une ligne par joueur de l'OM et par match
-resultats/                     les scores et totaux calculés
-    bilan_par_joueur.csv       une ligne par joueur : score, verdict, explication
-    bilan_financier.csv        une ligne par joueur : dépensé, encaissé, gagné ou perdu
-    detail_par_saison.csv      une ligne par joueur et par saison
+projet_scraping_om.ipynb       tout le code, avec ses résultats
+donnees_scrapees/
+    donnees_scrapees.json      les données lues sur les sites : transferts, blessures, matchs
+resultats/
+    resultats.json             une fiche par joueur : score, prix estimé, argent, saisons
 site/
     index.html                 le site (à télécharger puis ouvrir dans un navigateur)
-code/
-    recrues_om.py              1. scraping et calcul des scores
-    verifier.py                2. contrôle des totaux avec ceux de FotMob
-    generer_site.py            3. création du site
+rapport_scraping_om.pdf        le rapport
 ```
 
 ## Lancer le projet
 
 ```bash
 python3 -m pip install -r requirements.txt
-python3 code/recrues_om.py      # plusieurs minutes la première fois
-python3 code/verifier.py
-python3 code/generer_site.py
+jupyter notebook projet_scraping_om.ipynb
 ```
+
+Puis « Exécuter tout ». Le premier lancement prend plusieurs minutes.
 
 ## Sources
 
