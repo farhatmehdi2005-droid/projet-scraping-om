@@ -6,8 +6,6 @@ Projet de scraping en Python sur les 29 joueurs recrutés par l'OM entre l'été
 
 📄 [Lire le rapport (PDF)](rapport_scraping_om.pdf) · 🗂️ [Voir les données scrapées](donnees_scrapees) · 📊 [Voir les résultats (CSV)](resultats/bilan_par_joueur.csv) · 💻 [Voir le script de scraping](code/recrues_om.py)
 
-![Aperçu du site](images/capture_site.png)
-
 ## Classement des recrues
 
 Chaque joueur a un score sur 100, comparé au score attendu pour son prix. Le classement suit l'écart entre les deux.
@@ -76,7 +74,6 @@ code/
     recrues_om.py              1. scraping et calcul des scores
     verifier.py                2. contrôle des totaux avec ceux de FotMob
     generer_site.py            3. création du site
-    generer_rapport.py         4. création du PDF
 ```
 
 ## Lancer le projet
