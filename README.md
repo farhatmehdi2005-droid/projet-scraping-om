@@ -101,7 +101,7 @@ L'**argent réel** est ce que l'OM a gagné ou perdu, hors salaires. * Pas encor
 | Plus-value | 10 % |
 | Progression d'une saison à l'autre | 5 % |
 
-Les poids sont des choix personnels.
+Les poids sont nos propres choix.
 
 ## Organisation du dépôt
 
