@@ -4,7 +4,7 @@ Projet de scraping en Python sur les 33 joueurs recrutés par l'OM entre l'été
 
 **Résultat : 23 recrues sur 33 ont été à la hauteur de leur prix.**
 
-📄 [Lire le rapport (PDF)](rapport_scraping_om.pdf) · 💻 [Voir le code (notebook)](code_scraping.ipynb) · 🗂️ [Voir toutes les données (JSON)](donnees_consolidees.json)
+📄 [Lire le rapport (PDF)](rapport_scraping_om.pdf) · 💻 [Voir le code](code_scraping.py) · 🗂️ [Voir toutes les données (JSON)](donnees_consolidees.json)
 
 ## Classement des recrues
 
@@ -106,7 +106,7 @@ Les poids sont nos propres choix.
 ## Organisation du dépôt
 
 ```
-code_scraping.ipynb            tout le code, avec ses résultats
+code_scraping.py               tout le code
 donnees_consolidees.json       toutes les données dans un seul fichier :
                                  "joueurs" : transfert, blessures, saisons, score, prix estimé, argent
                                  "matchs"  : les feuilles de match, joueur par joueur
@@ -119,10 +119,10 @@ rapport_scraping_om.pdf        le rapport
 
 ```bash
 python3 -m pip install -r requirements.txt
-jupyter notebook code_scraping.ipynb
+python3 code_scraping.py
 ```
 
-Puis « Exécuter tout ». Le premier lancement prend plusieurs minutes.
+Le premier lancement prend plusieurs minutes.
 
 ## Sources
 
